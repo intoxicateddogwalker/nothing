@@ -8,8 +8,8 @@
 body{background:#0a0a0a;color:#e8e8e8;font-family:monospace;margin:0;padding:24px;text-align:center}
 h1{color:#ff2a2a;font-size:22px;margin:8px 0}
 h2{color:#ff2a2a;font-size:17px;margin:26px 0 6px}
-#combo{min-height:56px;margin:24px 0 8px;font-size:40px}
-.wrow{display:inline-flex;align-items:center;gap:2px}
+#combo{min-height:130px;margin:24px 0 8px;font-size:clamp(56px,17vw,120px);line-height:1.05;animation:bulbPulse 2.4s ease-in-out infinite}
+.wrow{display:inline-flex;align-items:center;gap:2px;flex-wrap:wrap;justify-content:center}
 .wrow svg, .wrow img{filter:drop-shadow(2px 3px 0 rgba(0,0,0,.55)) drop-shadow(0 0 5px rgba(255,0,0,.3))}
 #combo .wrow svg{width:30px;height:36px}
 #combo .wrow img{height:36px;width:auto;display:block}
@@ -26,6 +26,9 @@ h2{color:#ff2a2a;font-size:17px;margin:26px 0 6px}
 @keyframes slideR{0%,100%{transform:translateX(0)}50%{transform:translateX(-26px);filter:drop-shadow(0 0 9px rgba(255,80,20,.95))}}
 .wrow .paren{color:#ff2a2a;font-weight:700}
 .wrow .char{color:#ff5252;font-weight:700}
+#combo .wrow .char{color:#fff6d8;text-shadow:0 0 6px #fff2b0,0 0 18px #ffd76a,0 0 42px #ffb400,0 0 80px #ff8c00}
+#combo .wrow .paren{color:#ffd76a;text-shadow:0 0 14px #ffb400,0 0 40px #ff8c00}
+@keyframes bulbPulse{0%,100%{filter:drop-shadow(0 0 16px rgba(255,190,60,.5))}50%{filter:drop-shadow(0 0 38px rgba(255,190,60,.9))}}
 .stats{color:#999;font-size:14px;margin-bottom:20px}
 .stats b{color:#fff}
 #fullSay{margin:8px auto 4px;max-width:640px;font:700 22px ui-monospace,Menlo,Consolas,monospace;line-height:1.9;color:#fff;text-shadow:0 0 10px rgba(255,0,0,.4)}
