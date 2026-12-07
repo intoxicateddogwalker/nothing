@@ -63,7 +63,7 @@ p{color:#999;font-size:14px;max-width:640px;margin:12px auto}
 </defs>
 </svg>
 <h1>BINARY COMBINATIONS</h1>
-<p>This page is the app. It runs every combination itself, counting up forever. The 0 is a red metal ring blade, the 1 is a red metal sword blade, so you can still tell them apart at a glance. When a length finishes, its file saves itself automatically and appears below in the file slots.</p>
+<p>This page is the app. It runs every combination itself, counting up forever. The 0 is a red metal ring blade, the 1 is a red metal sword blade, so you can still tell them apart at a glance. When a length finishes, its file saves itself into the slots below automatically. Tick the box if you also want each finished file downloaded to this device.</p>
 <div id="combo" aria-label="(0)">(0)</div>
 <div class="stats">shown: <b id="count">0</b> &nbsp; length: <b id="len">1</b> &nbsp; characters: <b id="alpha">01</b> &nbsp; <span id="state">running</span></div>
 <div class="controls">
@@ -80,6 +80,8 @@ p{color:#999;font-size:14px;max-width:640px;margin:12px auto}
 <button id="jumpBtn">Go</button>
 <br>
 <button id="saveAllBtn" style="display:none">Save everything shown as a file</button>
+<br>
+<label><input type="checkbox" id="autoDl"> also download each finished file to this device</label>
 </div>
 <h2>Finished lengths - saved as files</h2>
 <div id="files">Nothing finished yet. The first file appears when length 1 finishes.</div>
@@ -96,6 +98,8 @@ let speed = 10;
 let timer = null;
 let currentCombos = [];
 let finished = [];
+let autoDl = false;
+try { autoDl = localStorage.getItem("autoDl") === "1"; } catch (e) {}
 function comboStr(){ return "(" + bits.join("") + ")"; }
 function glyphRow(){
   let h = '<span class="wrow"><span class="paren">(</span>';
@@ -171,7 +175,7 @@ function tick(){
     finished.push({length: oldLen, combos: done, partial: false});
     currentCombos = [];
     renderFiles();
-    downloadFile("combos-length-" + oldLen + ".txt", done);
+    if (autoDl) downloadFile("combos-length-" + oldLen + ".txt", done);
   }
 }
 function startTimer(){
@@ -227,6 +231,11 @@ document.getElementById("saveAllBtn").onclick = function(){
 };
 updateDisplay();
 startTimer();
+document.getElementById("autoDl").checked = autoDl;
+document.getElementById("autoDl").onchange = function(){
+  autoDl = this.checked;
+  try { localStorage.setItem("autoDl", autoDl ? "1" : "0"); } catch (e) {}
+};
 </script>
 </body>
 </html>
