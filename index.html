@@ -98,7 +98,7 @@ p{color:#999;font-size:14px;max-width:640px;margin:12px auto}
 </defs>
 </svg>
 <h1>BINARY COMBINATIONS</h1>
-<p>This page is the app. It runs every combination itself, counting up forever. The 0 is a metal robot devil head in chunky old-school 3D, the 1 is a photorealistic female in a bathing suit, so you can still tell them apart at a glance. It starts with every 1-character combo, then every 2-character combo, then 3, then 4, on and on, longer forever, until you tap Pause. If the page closes or reloads, it picks up where it left off. When a length finishes, its file saves itself into its folder below automatically. Tick the box if you also want each finished file downloaded to this device.</p>
+<p>This page is the app. It runs every combination itself, counting up forever. The 0 is a metal robot devil head in chunky old-school 3D, the 1 is Courage the Cowardly Dog, the pink dog, so you can still tell them apart at a glance. It starts with every 1-character combo, then every 2-character combo, then 3, then 4, on and on, longer forever, until you tap Pause. If the page closes or reloads, it picks up where it left off. When a length finishes, its file saves itself into its folder below automatically. Tick the box if you also want each finished file downloaded to this device.</p>
 <div id="combo" aria-label="(0)">(0)</div>
 <div class="stats">shown: <b id="count">0</b> &nbsp; length: <b id="len">1</b> &nbsp; file: <b id="curFile">combos-length-1.txt</b> &nbsp; characters: <b id="alpha">01</b> &nbsp; <span id="state">running</span></div>
 <div class="controls">
@@ -161,7 +161,7 @@ function glyphRow(arr){
   let h = '<span class="wrow"><span class="paren">(</span>';
   for (const ch of arr) {
     if (ch === "0") h += '<svg viewBox="0 0 40 48" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true"><use xlink:href="#w0" href="#w0"></use></svg>';
-    else if (ch === "1") h += '<img src="female-1.jpg" alt="1">';
+    else if (ch === "1") h += '<img src="dog-1.jpg" alt="1">';
     else h += '<span class="char">' + ch + '</span>';
   }
   return h + '<span class="paren">)</span></span>';
