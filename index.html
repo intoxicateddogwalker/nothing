@@ -32,7 +32,7 @@ p{color:#999;font-size:14px;max-width:640px;margin:12px auto}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<svg width="0" height="0" style="position:absolute" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true">
 <defs>
 <linearGradient id="metalRed" x1="0" y1="0" x2="0" y2="1">
 <stop offset="0" stop-color="#ffffff"/>
@@ -100,7 +100,7 @@ function comboStr(){ return "(" + bits.join("") + ")"; }
 function glyphRow(){
   let h = '<span class="wrow"><span class="paren">(</span>';
   for (const ch of bits) {
-    if (ch === "0" || ch === "1") h += '<svg viewBox="0 0 40 48" aria-hidden="true"><use href="#w' + ch + '"></use></svg>';
+    if (ch === "0" || ch === "1") h += '<svg viewBox="0 0 40 48" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true"><use xlink:href="#w' + ch + '" href="#w' + ch + '"></use></svg>';
     else h += '<span class="char">' + ch + '</span>';
   }
   return h + '<span class="paren">)</span></span>';
