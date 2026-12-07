@@ -63,7 +63,7 @@ p{color:#999;font-size:14px;max-width:640px;margin:12px auto}
 </defs>
 </svg>
 <h1>BINARY COMBINATIONS</h1>
-<p>This page is the app. It runs every combination itself, counting up forever. The 0 is a red metal ring blade, the 1 is a red metal sword blade, so you can still tell them apart at a glance. When a length finishes, its file appears below, tap Save file to download it.</p>
+<p>This page is the app. It runs every combination itself, counting up forever. The 0 is a red metal ring blade, the 1 is a red metal sword blade, so you can still tell them apart at a glance. When a length finishes, its file saves itself automatically and appears below in the file slots.</p>
 <div id="combo" aria-label="(0)">(0)</div>
 <div class="stats">shown: <b id="count">0</b> &nbsp; length: <b id="len">1</b> &nbsp; characters: <b id="alpha">01</b> &nbsp; <span id="state">running</span></div>
 <div class="controls">
@@ -81,7 +81,7 @@ p{color:#999;font-size:14px;max-width:640px;margin:12px auto}
 <br>
 <button id="saveAllBtn" style="display:none">Save everything shown as a file</button>
 </div>
-<h2>Finished lengths - save as files</h2>
+<h2>Finished lengths - saved as files</h2>
 <div id="files">Nothing finished yet. The first file appears when length 1 finishes.</div>
 <div class="lengths">Every combo, uploaded by length:<br>
 <a href="len-01.html">1</a> &middot; <a href="len-02.html">2</a> &middot; <a href="len-03.html">3</a> &middot; <a href="len-04.html">4</a> &middot; <a href="len-05.html">5</a> &middot; <a href="len-06.html">6</a> &middot; <a href="len-07.html">7</a> &middot; <a href="len-08.html">8</a> &middot; <a href="len-09.html">9</a> &middot; <a href="len-10.html">10</a> &middot; <a href="len-11.html">11</a> &middot; <a href="len-12.html">12</a> &middot; <a href="len-13.html">13</a> &middot; <a href="len-14.html">14</a> &middot; <a href="len-15.html">15</a>
@@ -167,9 +167,11 @@ function tick(){
   const oldLen = bits.length;
   addOne();
   if (bits.length !== oldLen) {
-    finished.push({length: oldLen, combos: currentCombos, partial: false});
+    const done = currentCombos;
+    finished.push({length: oldLen, combos: done, partial: false});
     currentCombos = [];
     renderFiles();
+    downloadFile("combos-length-" + oldLen + ".txt", done);
   }
 }
 function startTimer(){
