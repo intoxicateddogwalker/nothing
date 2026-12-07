@@ -7,6 +7,7 @@
 <style>
 body{background:#0a0a0a;color:#e8e8e8;font-family:monospace;margin:0;padding:24px;text-align:center}
 h1{color:#ff2a2a;font-size:22px;margin:8px 0}
+h2{color:#ff2a2a;font-size:17px;margin:26px 0 6px}
 #combo{font-size:44px;color:#00ff88;word-break:break-all;margin:24px 0 8px;min-height:56px}
 .stats{color:#999;font-size:14px;margin-bottom:20px}
 .stats b{color:#fff}
@@ -15,6 +16,8 @@ h1{color:#ff2a2a;font-size:22px;margin:8px 0}
 .controls button:active{background:#ff2a2a}
 .controls input{background:#1c1c1c;color:#fff;border:1px solid #555;border-radius:6px;font-family:monospace;font-size:15px;padding:8px;width:90px;text-align:center}
 .controls label{color:#999;font-size:13px}
+#files{max-width:520px;margin:0 auto;text-align:left;font-size:15px;line-height:2.2}
+#files button{background:#1c1c1c;color:#fff;border:1px solid #00ff88;border-radius:6px;font-family:monospace;font-size:13px;padding:5px 10px;margin-left:8px;cursor:pointer}
 #log{max-width:520px;margin:0 auto;text-align:left;color:#00ff88;font-size:15px;line-height:1.7}
 #log div{border-bottom:1px solid #1c1c1c;padding:1px 0}
 a{color:#ff2a2a}
@@ -24,7 +27,7 @@ p{color:#999;font-size:14px;max-width:640px;margin:12px auto}
 </head>
 <body>
 <h1>BINARY COMBINATIONS</h1>
-<p>This page is the app. It runs every combination itself, counting up forever. Every combo it shows is in parentheses.</p>
+<p>This page is the app. It runs every combination itself, counting up forever. Every combo it shows is in parentheses. When a length finishes, its file appears below, tap Save file to download it.</p>
 <div id="combo">(0)</div>
 <div class="stats">shown: <b id="count">0</b> &nbsp; length: <b id="len">1</b> &nbsp; characters: <b id="alpha">01</b> &nbsp; <span id="state">running</span></div>
 <div class="controls">
@@ -39,7 +42,11 @@ p{color:#999;font-size:14px;max-width:640px;margin:12px auto}
 <br>
 <label>jump to length: <input type="number" id="jumpInput" value="1" min="1" max="64"></label>
 <button id="jumpBtn">Go</button>
+<br>
+<button id="saveAllBtn" style="display:none">Save everything shown as a file</button>
 </div>
+<h2>Finished lengths - save as files</h2>
+<div id="files">Nothing finished yet. The first file appears when length 1 finishes.</div>
 <div class="lengths">Every combo, uploaded by length:<br>
 <a href="len-01.html">1</a> &middot; <a href="len-02.html">2</a> &middot; <a href="len-03.html">3</a> &middot; <a href="len-04.html">4</a> &middot; <a href="len-05.html">5</a> &middot; <a href="len-06.html">6</a> &middot; <a href="len-07.html">7</a> &middot; <a href="len-08.html">8</a> &middot; <a href="len-09.html">9</a> &middot; <a href="len-10.html">10</a> &middot; <a href="len-11.html">11</a> &middot; <a href="len-12.html">12</a> &middot; <a href="len-13.html">13</a> &middot; <a href="len-14.html">14</a> &middot; <a href="len-15.html">15</a>
 </div>
@@ -51,13 +58,18 @@ let shown = 0;
 let playing = true;
 let speed = 10;
 let timer = null;
-function render(){
-  document.getElementById("combo").textContent = "(" + bits.join("") + ")";
+let currentCombos = [];
+let finished = [];
+function comboStr(){ return "(" + bits.join("") + ")"; }
+function updateDisplay(){
+  document.getElementById("combo").textContent = comboStr();
   document.getElementById("count").textContent = shown + 1;
   document.getElementById("len").textContent = bits.length;
   document.getElementById("alpha").textContent = alphabet.join("");
+}
+function logCombo(){
   const li = document.createElement("div");
-  li.textContent = "(" + bits.join("") + ")";
+  li.textContent = comboStr();
   const log = document.getElementById("log");
   log.prepend(li);
   while (log.children.length > 30) log.removeChild(log.lastChild);
@@ -69,7 +81,51 @@ function addOne(){
   if (i < 0) { bits = new Array(bits.length + 1).fill(alphabet[0]); }
   else { bits[i] = alphabet[alphabet.indexOf(bits[i]) + 1]; }
 }
-function tick(){ render(); shown++; addOne(); }
+function flushCurrent(partial){
+  if (currentCombos.length === 0) return;
+  finished.push({length: bits.length, combos: currentCombos, partial: partial});
+  currentCombos = [];
+  renderFiles();
+}
+function downloadFile(name, lines){
+  const blob = new Blob([lines.join("\n") + "\n"], {type: "text/plain"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+}
+function renderFiles(){
+  const el = document.getElementById("files");
+  el.innerHTML = "";
+  if (finished.length === 0) {
+    el.textContent = "Nothing finished yet. The first file appears when length 1 finishes.";
+  }
+  finished.forEach(function(f){
+    const row = document.createElement("div");
+    row.textContent = "Length " + f.length + " - " + f.combos.length + " combos" + (f.partial ? " (partial, only what was shown)" : " - complete") + " ";
+    const b = document.createElement("button");
+    b.textContent = "Save file";
+    b.onclick = function(){ downloadFile("combos-length-" + f.length + ".txt", f.combos); };
+    row.appendChild(b);
+    el.appendChild(row);
+  });
+  document.getElementById("saveAllBtn").style.display = (finished.length || currentCombos.length) ? "inline-block" : "none";
+}
+function tick(){
+  const c = comboStr();
+  if (currentCombos.length < 1000000) currentCombos.push(c);
+  updateDisplay();
+  logCombo();
+  shown++;
+  const oldLen = bits.length;
+  addOne();
+  if (bits.length !== oldLen) {
+    finished.push({length: oldLen, combos: currentCombos, partial: false});
+    currentCombos = [];
+    renderFiles();
+  }
+}
 function startTimer(){
   if (timer) clearInterval(timer);
   timer = setInterval(tick, 1000 / speed);
@@ -86,32 +142,42 @@ document.getElementById("speed").oninput = function(){
   if (playing) startTimer();
 };
 document.getElementById("growBtn").onclick = function(){
+  flushCurrent(true);
   bits = new Array(bits.length + 1).fill(alphabet[0]);
-  render();
+  updateDisplay();
 };
 document.getElementById("shrinkBtn").onclick = function(){
+  flushCurrent(true);
   if (bits.length > 1) bits = new Array(bits.length - 1).fill(alphabet[0]);
-  render();
+  updateDisplay();
 };
 document.getElementById("alphaBtn").onclick = function(){
   const raw = document.getElementById("alphaInput").value;
   const seen = [];
   for (const ch of raw) { if (seen.indexOf(ch) === -1) seen.push(ch); }
   if (seen.length === 0) return;
+  flushCurrent(true);
   alphabet = seen;
   bits = [alphabet[0]];
   shown = 0;
   document.getElementById("log").innerHTML = "";
-  render();
+  updateDisplay();
 };
 document.getElementById("jumpBtn").onclick = function(){
   let n = parseInt(document.getElementById("jumpInput").value, 10);
   if (!n || n < 1) n = 1;
   if (n > 64) n = 64;
+  flushCurrent(true);
   bits = new Array(n).fill(alphabet[0]);
-  render();
+  updateDisplay();
 };
-render();
+document.getElementById("saveAllBtn").onclick = function(){
+  const all = [];
+  finished.forEach(function(f){ all.push.apply(all, f.combos); });
+  all.push.apply(all, currentCombos);
+  downloadFile("combos-all-shown.txt", all);
+};
+updateDisplay();
 startTimer();
 </script>
 </body>
