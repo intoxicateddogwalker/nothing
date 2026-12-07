@@ -28,13 +28,15 @@ h2{color:#ff2a2a;font-size:17px;margin:26px 0 6px}
 .wrow .char{color:#ff5252;font-weight:700}
 .stats{color:#999;font-size:14px;margin-bottom:20px}
 .stats b{color:#fff}
-#wordStage{margin:6px 0 4px;min-height:66px}
-#wordBig{font:700 40px ui-monospace,Menlo,Consolas,monospace;letter-spacing:6px;color:#fff;text-shadow:0 0 14px rgba(255,0,0,.55);animation:wordIn .5s ease}
-#wordBadge{display:inline-block;margin-left:12px;width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;font:700 18px ui-monospace,Menlo,Consolas,monospace;vertical-align:8px}
-#wordBadge.b0{background:#333;color:#fff;border:2px solid #888}
-#wordBadge.b1{background:#c00;color:#fff;border:2px solid #fff}
-#wordNote{color:#999;font-size:13px;margin-top:2px}
-@keyframes wordIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#fullSay{margin:8px auto 4px;max-width:640px;font:700 22px ui-monospace,Menlo,Consolas,monospace;line-height:1.9;color:#fff;text-shadow:0 0 10px rgba(255,0,0,.4)}
+#fullSay .fw{opacity:0;transform:translateY(4px);display:inline-block;transition:opacity .3s,transform .3s}
+#fullSay .fw.on{opacity:1;transform:none}
+#fullSay .k0{color:#ffb3b3}
+#fullSay .k1{color:#ff5a5a;text-shadow:0 0 14px rgba(255,0,0,.8)}
+#fullSay .fbadge{width:18px;height:18px;line-height:18px;text-align:center;border-radius:50%;font-size:11px;vertical-align:super;margin:0 4px 0 2px}
+#fullSay .fbadge.b0{background:#333;border:1.5px solid #888}
+#fullSay .fbadge.b1{background:#c00;border:1.5px solid #fff}
+#fullNote{color:#999;font-size:13px;margin-top:4px}
 .controls{margin:18px auto;max-width:640px;line-height:2.6}
 .controls button{background:#1c1c1c;color:#fff;border:1px solid #ff2a2a;border-radius:6px;font-family:monospace;font-size:15px;padding:8px 14px;margin:2px;cursor:pointer}
 .controls button:active{background:#ff2a2a}
@@ -130,11 +132,11 @@ p{color:#999;font-size:14px;max-width:640px;margin:12px auto}
 </defs>
 </svg>
 <h1>BINARY COMBINATIONS</h1>
-<p>This page is the app. It runs every combination itself, counting up forever. Back to plain 0s and 1s for the run. Up top, the planet (0) and Courage the pink dog (1) slide together and merge, with their numbers on them so you can still tell which is which. It starts with every 1-character combo, then every 2-character combo, then 3, then 4, on and on, longer forever, until you tap Pause. If the page closes or reloads, it picks up where it left off. When a length finishes, its file saves itself into its folder below automatically. Tick the box if you also want each finished file downloaded to this device. Below the run, the words cycle: devil, evil, lived, live, lives, each marked with its 0 or 1.</p>
+<p>This page is the app. It runs every combination itself, counting up forever. Back to plain 0s and 1s for the run. Up top, the planet (0) and Courage the pink dog (1) slide together and merge, with their numbers on them so you can still tell which is which. It starts with every 1-character combo, then every 2-character combo, then 3, then 4, on and on, longer forever, until you tap Pause. If the page closes or reloads, it picks up where it left off. When a length finishes, its file saves itself into its folder below automatically. Tick the box if you also want each finished file downloaded to this device. Below the run, the full thing plays as an animation, word by word: the devil lived, then you had sex with him and let the little trouser snake in, now he lives, with 0 on devil and lived and 1 on lives.</p>
 <div id="merge-top"><div class="merge-cell left"><svg viewBox="0 0 40 48" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true"><use xlink:href="#w0" href="#w0"></use></svg><span class="merge-num">0</span></div><div class="merge-cell right"><img src="dog-1.jpg" alt="1"><span class="merge-num">1</span></div></div>
 <div id="combo" aria-label="(0)">(0)</div>
 <div class="stats">shown: <b id="count">0</b> &nbsp; length: <b id="len">1</b> &nbsp; file: <b id="curFile">combos-length-1.txt</b> &nbsp; characters: <b id="alpha">01</b> &nbsp; <span id="state">running</span></div>
-<div id="wordStage"><span id="wordBig">DEVIL</span><span id="wordBadge" class="b0">0</span><div id="wordNote">devil</div></div>
+<div id="fullSay"><span class="fw">The</span> <span class="fw k0">devil</span><span class="fw fbadge b0">0</span> <span class="fw k0">lived,</span><span class="fw fbadge b0">0</span> <span class="fw">then</span> <span class="fw">you</span> <span class="fw">had</span> <span class="fw">sex</span> <span class="fw">with</span> <span class="fw">him</span> <span class="fw">and</span> <span class="fw">let</span> <span class="fw">the</span> <span class="fw">little</span> <span class="fw">trouser</span> <span class="fw">snake</span> <span class="fw">in.</span> <span class="fw">Now</span> <span class="fw">he</span> <span class="fw k1">lives</span><span class="fw fbadge b1">1</span><span class="fw">.</span><div id="fullNote">devil - D = evil &nbsp;·&nbsp; lived - D = live &nbsp;·&nbsp; live + s = lives</div></div>
 <div class="controls">
 <button id="playBtn">Pause</button>
 <label>speed <input type="range" id="speed" min="1" max="1000" value="1000" style="width:130px"> <span id="speedVal">1000</span>/sec</label>
@@ -371,26 +373,14 @@ try {
   }
 } catch (e) {}
 window.addEventListener("pagehide", saveState);
-var WORDS = [
-  {w:"DEVIL", b:"0", n:"devil"},
-  {w:"EVIL", b:"0", n:"devil - D = evil"},
-  {w:"LIVED", b:"0", n:"lived"},
-  {w:"LIVE", b:"1", n:"lived - D = live"},
-  {w:"LIVES", b:"1", n:"live + s = lives, now he lives"}
-];
-var wi = 0;
-function showWord(){
-  var item = WORDS[wi % WORDS.length]; wi++;
-  var big = document.getElementById("wordBig");
-  big.textContent = item.w;
-  var badge = document.getElementById("wordBadge");
-  badge.textContent = item.b;
-  badge.className = item.b === "1" ? "b1" : "b0";
-  document.getElementById("wordNote").textContent = item.n;
-  big.style.animation = "none"; void big.offsetWidth; big.style.animation = "";
+function playSay(){
+  var parts = document.querySelectorAll("#fullSay .fw");
+  parts.forEach(function(p){ p.classList.remove("on"); });
+  parts.forEach(function(p, i){ setTimeout(function(){ p.classList.add("on"); }, 300 + i * 280); });
+  return parts.length;
 }
-showWord();
-setInterval(showWord, 2500);
+var sayCount = playSay();
+setInterval(playSay, 300 + sayCount * 280 + 4500);
 updateDisplay();
 startTimer();
 keepAwake();
