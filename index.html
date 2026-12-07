@@ -15,6 +15,15 @@ h2{color:#ff2a2a;font-size:17px;margin:26px 0 6px}
 #combo .wrow img{height:36px;width:auto;display:block}
 #log .wrow svg{width:15px;height:18px}
 #log .wrow img{height:18px;width:auto;display:block}
+#merge-top{display:flex;justify-content:center;align-items:center;gap:70px;margin:2px 0 8px;min-height:58px}
+.merge-cell{position:relative;display:flex;align-items:center}
+.merge-cell svg{width:44px;height:53px;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.55)) drop-shadow(0 0 5px rgba(255,0,0,.3))}
+.merge-cell img{height:53px;width:auto;display:block;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.55)) drop-shadow(0 0 5px rgba(255,0,0,.3))}
+.merge-num{position:absolute;right:-9px;bottom:-3px;background:#c00;color:#fff;border:2px solid #fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font:700 13px ui-monospace,Menlo,Consolas,monospace}
+.merge-cell.left{animation:slideL 6s ease-in-out infinite}
+.merge-cell.right{animation:slideR 6s ease-in-out infinite}
+@keyframes slideL{0%,100%{transform:translateX(0)}50%{transform:translateX(26px);filter:drop-shadow(0 0 9px rgba(255,80,20,.95))}}
+@keyframes slideR{0%,100%{transform:translateX(0)}50%{transform:translateX(-26px);filter:drop-shadow(0 0 9px rgba(255,80,20,.95))}}
 .wrow .paren{color:#ff2a2a;font-weight:700}
 .wrow .char{color:#ff5252;font-weight:700}
 .stats{color:#999;font-size:14px;margin-bottom:20px}
@@ -114,7 +123,8 @@ p{color:#999;font-size:14px;max-width:640px;margin:12px auto}
 </defs>
 </svg>
 <h1>BINARY COMBINATIONS</h1>
-<p>This page is the app. It runs every combination itself, counting up forever. The 0 is a planet with a quick animation, it bobs and spins and explodes, the 1 is Courage the Cowardly Dog, the pink dog, so you can still tell them apart at a glance. It starts with every 1-character combo, then every 2-character combo, then 3, then 4, on and on, longer forever, until you tap Pause. If the page closes or reloads, it picks up where it left off. When a length finishes, its file saves itself into its folder below automatically. Tick the box if you also want each finished file downloaded to this device.</p>
+<p>This page is the app. It runs every combination itself, counting up forever. Back to plain 0s and 1s for the run. Up top, the planet (0) and Courage the pink dog (1) slide together and merge, with their numbers on them so you can still tell which is which. It starts with every 1-character combo, then every 2-character combo, then 3, then 4, on and on, longer forever, until you tap Pause. If the page closes or reloads, it picks up where it left off. When a length finishes, its file saves itself into its folder below automatically. Tick the box if you also want each finished file downloaded to this device.</p>
+<div id="merge-top"><div class="merge-cell left"><svg viewBox="0 0 40 48" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true"><use xlink:href="#w0" href="#w0"></use></svg><span class="merge-num">0</span></div><div class="merge-cell right"><img src="dog-1.jpg" alt="1"><span class="merge-num">1</span></div></div>
 <div id="combo" aria-label="(0)">(0)</div>
 <div class="stats">shown: <b id="count">0</b> &nbsp; length: <b id="len">1</b> &nbsp; file: <b id="curFile">combos-length-1.txt</b> &nbsp; characters: <b id="alpha">01</b> &nbsp; <span id="state">running</span></div>
 <div class="controls">
@@ -176,9 +186,7 @@ function glyphRow(arr){
   arr = arr || bits;
   let h = '<span class="wrow"><span class="paren">(</span>';
   for (const ch of arr) {
-    if (ch === "0") h += '<svg viewBox="0 0 40 48" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true"><use xlink:href="#w0" href="#w0"></use></svg>';
-    else if (ch === "1") h += '<img src="dog-1.jpg" alt="1">';
-    else h += '<span class="char">' + ch + '</span>';
+    h += '<span class="char">' + ch + '</span>';
   }
   return h + '<span class="paren">)</span></span>';
 }
