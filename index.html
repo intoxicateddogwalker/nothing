@@ -10,6 +10,11 @@ h1{color:#ff2a2a;font-size:22px;margin:8px 0}
 #combo{font-size:44px;color:#00ff88;word-break:break-all;margin:24px 0 8px;min-height:56px}
 .stats{color:#999;font-size:14px;margin-bottom:20px}
 .stats b{color:#fff}
+.controls{margin:18px auto;max-width:640px;line-height:2.6}
+.controls button{background:#1c1c1c;color:#fff;border:1px solid #ff2a2a;border-radius:6px;font-family:monospace;font-size:15px;padding:8px 14px;margin:2px;cursor:pointer}
+.controls button:active{background:#ff2a2a}
+.controls input{background:#1c1c1c;color:#fff;border:1px solid #555;border-radius:6px;font-family:monospace;font-size:15px;padding:8px;width:90px;text-align:center}
+.controls label{color:#999;font-size:13px}
 #log{max-width:520px;margin:0 auto;text-align:left;color:#00ff88;font-size:15px;line-height:1.7}
 #log div{border-bottom:1px solid #1c1c1c;padding:1px 0}
 a{color:#ff2a2a}
@@ -19,38 +24,95 @@ p{color:#999;font-size:14px;max-width:640px;margin:12px auto}
 </head>
 <body>
 <h1>BINARY COMBINATIONS</h1>
-<p>This page is the app. It runs every combination itself, counting up by 1 forever. It never stops. Every combo it shows is in parentheses.</p>
+<p>This page is the app. It runs every combination itself, counting up forever. Every combo it shows is in parentheses.</p>
 <div id="combo">(0)</div>
-<div class="stats">shown: <b id="count">0</b> &nbsp; length: <b id="len">1</b> bit &nbsp; speed: 10 per second</div>
+<div class="stats">shown: <b id="count">0</b> &nbsp; length: <b id="len">1</b> &nbsp; characters: <b id="alpha">01</b> &nbsp; <span id="state">running</span></div>
+<div class="controls">
+<button id="playBtn">Pause</button>
+<label>speed <input type="range" id="speed" min="1" max="50" value="10" style="width:130px"> <span id="speedVal">10</span>/sec</label>
+<br>
+<button id="growBtn">+ Add a character (grow longer)</button>
+<button id="shrinkBtn">- One less character</button>
+<br>
+<label>characters: <input type="text" id="alphaInput" value="01" maxlength="12"></label>
+<button id="alphaBtn">Use these characters</button>
+<br>
+<label>jump to length: <input type="number" id="jumpInput" value="1" min="1" max="64"></label>
+<button id="jumpBtn">Go</button>
+</div>
 <div class="lengths">Every combo, uploaded by length:<br>
 <a href="len-01.html">1</a> &middot; <a href="len-02.html">2</a> &middot; <a href="len-03.html">3</a> &middot; <a href="len-04.html">4</a> &middot; <a href="len-05.html">5</a> &middot; <a href="len-06.html">6</a> &middot; <a href="len-07.html">7</a> &middot; <a href="len-08.html">8</a> &middot; <a href="len-09.html">9</a> &middot; <a href="len-10.html">10</a> &middot; <a href="len-11.html">11</a> &middot; <a href="len-12.html">12</a> &middot; <a href="len-13.html">13</a> &middot; <a href="len-14.html">14</a> &middot; <a href="len-15.html">15</a>
 </div>
 <div id="log"></div>
 <script>
-let bits = "0";
+let alphabet = ["0", "1"];
+let bits = ["0"];
 let shown = 0;
-function addOne(s){
-  let a = s.split("");
-  let i = a.length - 1;
-  while (i >= 0 && a[i] === "1") { a[i] = "0"; i--; }
-  if (i < 0) return "1" + a.join("");
-  a[i] = "1";
-  return a.join("");
-}
-function tick(){
-  document.getElementById("combo").textContent = "(" + bits + ")";
+let playing = true;
+let speed = 10;
+let timer = null;
+function render(){
+  document.getElementById("combo").textContent = "(" + bits.join("") + ")";
   document.getElementById("count").textContent = shown + 1;
   document.getElementById("len").textContent = bits.length;
+  document.getElementById("alpha").textContent = alphabet.join("");
   const li = document.createElement("div");
-  li.textContent = "(" + bits + ")";
+  li.textContent = "(" + bits.join("") + ")";
   const log = document.getElementById("log");
   log.prepend(li);
   while (log.children.length > 30) log.removeChild(log.lastChild);
-  shown++;
-  bits = addOne(bits);
 }
-tick();
-setInterval(tick, 100);
+function addOne(){
+  let i = bits.length - 1;
+  const last = alphabet[alphabet.length - 1];
+  while (i >= 0 && bits[i] === last) { bits[i] = alphabet[0]; i--; }
+  if (i < 0) { bits = new Array(bits.length + 1).fill(alphabet[0]); }
+  else { bits[i] = alphabet[alphabet.indexOf(bits[i]) + 1]; }
+}
+function tick(){ render(); shown++; addOne(); }
+function startTimer(){
+  if (timer) clearInterval(timer);
+  timer = setInterval(tick, 1000 / speed);
+}
+document.getElementById("playBtn").onclick = function(){
+  playing = !playing;
+  this.textContent = playing ? "Pause" : "Play";
+  document.getElementById("state").textContent = playing ? "running" : "paused";
+  if (playing) startTimer(); else if (timer) clearInterval(timer);
+};
+document.getElementById("speed").oninput = function(){
+  speed = parseInt(this.value, 10);
+  document.getElementById("speedVal").textContent = speed;
+  if (playing) startTimer();
+};
+document.getElementById("growBtn").onclick = function(){
+  bits = new Array(bits.length + 1).fill(alphabet[0]);
+  render();
+};
+document.getElementById("shrinkBtn").onclick = function(){
+  if (bits.length > 1) bits = new Array(bits.length - 1).fill(alphabet[0]);
+  render();
+};
+document.getElementById("alphaBtn").onclick = function(){
+  const raw = document.getElementById("alphaInput").value;
+  const seen = [];
+  for (const ch of raw) { if (seen.indexOf(ch) === -1) seen.push(ch); }
+  if (seen.length === 0) return;
+  alphabet = seen;
+  bits = [alphabet[0]];
+  shown = 0;
+  document.getElementById("log").innerHTML = "";
+  render();
+};
+document.getElementById("jumpBtn").onclick = function(){
+  let n = parseInt(document.getElementById("jumpInput").value, 10);
+  if (!n || n < 1) n = 1;
+  if (n > 64) n = 64;
+  bits = new Array(n).fill(alphabet[0]);
+  render();
+};
+render();
+startTimer();
 </script>
 </body>
 </html>
