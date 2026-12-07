@@ -27,7 +27,8 @@ h2{color:#ff2a2a;font-size:17px;margin:26px 0 6px}
 @keyframes slideR{0%,100%{transform:translateX(0)}50%{transform:translateX(-26px);filter:drop-shadow(0 0 9px rgba(255,80,20,.95))}}
 .wrow .paren{color:#ff2a2a;font-weight:700}
 .wrow .char{color:#ff5252;font-weight:700}
-#combo .wrow .char,#comboBottom .wrow .char{color:#fff6d8;text-shadow:0 0 6px #fff2b0,0 0 18px #ffd76a,0 0 42px #ffb400,0 0 80px #ff8c00}
+#combo .wrow .char.zero,#comboBottom .wrow .char.zero{color:#fff6d8;text-shadow:0 0 6px #fff2b0,0 0 18px #ffd76a,0 0 42px #ffb400,0 0 80px #ff8c00}
+#combo .wrow .char.one,#comboBottom .wrow .char.one{color:#ff4d4d;text-shadow:0 0 6px #ff9a9a,0 0 18px #ff2a2a,0 0 42px #e00000,0 0 80px #ff0000}
 #combo .wrow .paren,#comboBottom .wrow .paren{color:#ffd76a;text-shadow:0 0 14px #ffb400,0 0 40px #ff8c00}
 @keyframes bulbPulse{0%,100%{filter:drop-shadow(0 0 16px rgba(255,190,60,.5))}50%{filter:drop-shadow(0 0 38px rgba(255,190,60,.9))}}
 .stats{color:#999;font-size:14px;margin-bottom:20px}
@@ -201,7 +202,10 @@ function glyphRow(arr){
   arr = arr || bits;
   let h = '<span class="wrow"><span class="paren">(</span>';
   for (const ch of arr) {
-    h += '<span class="char">' + ch + '</span>';
+    let cls = "char";
+    if (ch === "0") cls = "char zero";
+    else if (ch === "1") cls = "char one";
+    h += '<span class="' + cls + '">' + ch + '</span>';
   }
   return h + '<span class="paren">)</span></span>';
 }
