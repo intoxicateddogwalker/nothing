@@ -217,7 +217,7 @@ function step(){
   return snap;
 }
 function runBatch(){
-  const n = Math.max(1, Math.round(speed / 10));
+  const n = document.hidden ? speed : Math.max(1, Math.round(speed / 10));
   let snap = bits.slice();
   for (let i = 0; i < n; i++) snap = step();
   updateDisplay(snap);
@@ -227,6 +227,20 @@ function startTimer(){
   if (timer) clearInterval(timer);
   timer = setInterval(runBatch, 100);
 }
+let wakeLock = null;
+function keepAwake(){
+  try {
+    if (navigator.wakeLock && navigator.wakeLock.request) {
+      navigator.wakeLock.request("screen").then(function(lock){ wakeLock = lock; }).catch(function(){});
+    }
+  } catch (e) {}
+}
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState === "visible") {
+    if (playing) startTimer();
+    keepAwake();
+  }
+});
 document.getElementById("playBtn").onclick = function(){
   playing = !playing;
   this.textContent = playing ? "Pause" : "Play";
@@ -294,6 +308,7 @@ try {
 window.addEventListener("pagehide", saveState);
 updateDisplay();
 startTimer();
+keepAwake();
 document.getElementById("autoDl").checked = autoDl;
 document.getElementById("autoDl").onchange = function(){
   autoDl = this.checked;
