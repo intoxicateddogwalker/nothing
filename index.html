@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary Combinations - Running Forever</title>
+<style>
+body{background:#0a0a0a;color:#e8e8e8;font-family:monospace;margin:0;padding:24px;text-align:center}
+h1{color:#ff2a2a;font-size:22px;margin:8px 0}
+#combo{font-size:44px;color:#00ff88;word-break:break-all;margin:24px 0 8px;min-height:56px}
+.stats{color:#999;font-size:14px;margin-bottom:20px}
+.stats b{color:#fff}
+#log{max-width:520px;margin:0 auto;text-align:left;color:#00ff88;font-size:15px;line-height:1.7}
+#log div{border-bottom:1px solid #1c1c1c;padding:1px 0}
+a{color:#ff2a2a}
+.lengths{margin:20px 0;font-size:15px;line-height:2}
+p{color:#999;font-size:14px;max-width:640px;margin:12px auto}
+</style>
+</head>
+<body>
+<h1>BINARY COMBINATIONS</h1>
+<p>This page is the app. It runs every combination itself, counting up by 1 forever. It never stops. Every combo it shows is in parentheses.</p>
+<div id="combo">(0)</div>
+<div class="stats">shown: <b id="count">0</b> &nbsp; length: <b id="len">1</b> bit &nbsp; speed: 10 per second</div>
+<div class="lengths">Every combo, uploaded by length:<br>
+<a href="len-01.html">1</a> &middot; <a href="len-02.html">2</a> &middot; <a href="len-03.html">3</a> &middot; <a href="len-04.html">4</a> &middot; <a href="len-05.html">5</a> &middot; <a href="len-06.html">6</a> &middot; <a href="len-07.html">7</a> &middot; <a href="len-08.html">8</a> &middot; <a href="len-09.html">9</a> &middot; <a href="len-10.html">10</a> &middot; <a href="len-11.html">11</a> &middot; <a href="len-12.html">12</a> &middot; <a href="len-13.html">13</a> &middot; <a href="len-14.html">14</a> &middot; <a href="len-15.html">15</a>
+</div>
+<div id="log"></div>
+<script>
+let bits = "0";
+let shown = 0;
+function addOne(s){
+  let a = s.split("");
+  let i = a.length - 1;
+  while (i >= 0 && a[i] === "1") { a[i] = "0"; i--; }
+  if (i < 0) return "1" + a.join("");
+  a[i] = "1";
+  return a.join("");
+}
+function tick(){
+  document.getElementById("combo").textContent = "(" + bits + ")";
+  document.getElementById("count").textContent = shown + 1;
+  document.getElementById("len").textContent = bits.length;
+  const li = document.createElement("div");
+  li.textContent = "(" + bits + ")";
+  const log = document.getElementById("log");
+  log.prepend(li);
+  while (log.children.length > 30) log.removeChild(log.lastChild);
+  shown++;
+  bits = addOne(bits);
+}
+tick();
+setInterval(tick, 100);
+</script>
+</body>
+</html>
