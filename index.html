@@ -66,7 +66,7 @@ p{color:#999;font-size:14px;max-width:640px;margin:12px auto}
 </defs>
 </svg>
 <h1>BINARY COMBINATIONS</h1>
-<p>This page is the app. It runs every combination itself, counting up forever. The 0 is a red metal ring blade, the 1 is a red metal sword blade, so you can still tell them apart at a glance. It starts with every 1-character combo, then every 2-character combo, then 3, then 4, on and on, longer forever. When a length finishes, its file saves itself into its folder below automatically. Tick the box if you also want each finished file downloaded to this device.</p>
+<p>This page is the app. It runs every combination itself, counting up forever. The 0 is a red metal ring blade, the 1 is a red metal sword blade, so you can still tell them apart at a glance. It starts with every 1-character combo, then every 2-character combo, then 3, then 4, on and on, longer forever, until you tap Pause. If the page closes or reloads, it picks up where it left off. When a length finishes, its file saves itself into its folder below automatically. Tick the box if you also want each finished file downloaded to this device.</p>
 <div id="combo" aria-label="(0)">(0)</div>
 <div class="stats">shown: <b id="count">0</b> &nbsp; length: <b id="len">1</b> &nbsp; file: <b id="curFile">combos-length-1.txt</b> &nbsp; characters: <b id="alpha">01</b> &nbsp; <span id="state">running</span></div>
 <div class="controls">
@@ -103,6 +103,25 @@ let currentCombos = [];
 let finished = [];
 let autoDl = false;
 try { autoDl = localStorage.getItem("autoDl") === "1"; } catch (e) {}
+let partialCurrent = false;
+function saveState(){
+  try {
+    localStorage.setItem("combosState", JSON.stringify({v:1, alphabet: alphabet, bits: bits, shown: shown, finished: finished.map(function(f){ return {length: f.length, count: f.combos ? f.combos.length : (f.count || 0), partial: f.partial}; })}));
+  } catch (e) {}
+}
+function regenerate(len, n){
+  const out = [];
+  const arr = new Array(len).fill(alphabet[0]);
+  const last = alphabet[alphabet.length - 1];
+  for (let k = 0; k < n; k++) {
+    out.push("(" + arr.join("") + ")");
+    let i = arr.length - 1;
+    while (i >= 0 && arr[i] === last) { arr[i] = alphabet[0]; i--; }
+    if (i < 0) break;
+    arr[i] = alphabet[alphabet.indexOf(arr[i]) + 1];
+  }
+  return out;
+}
 function comboStr(){ return "(" + bits.join("") + ")"; }
 function glyphRow(){
   let h = '<span class="wrow"><span class="paren">(</span>';
@@ -137,7 +156,7 @@ function addOne(){
 }
 function flushCurrent(partial){
   if (currentCombos.length === 0) return;
-  finished.push({length: bits.length, combos: currentCombos, partial: partial});
+  finished.push({length: bits.length, combos: currentCombos, partial: partial, count: currentCombos.length});
   currentCombos = [];
   renderFiles();
 }
@@ -156,6 +175,7 @@ function renderFiles(){
     el.textContent = "Nothing finished yet. The first folder appears when length 1 finishes.";
   }
   finished.forEach(function(f){
+    const n = f.combos ? f.combos.length : (f.count || 0);
     const folder = document.createElement("div");
     folder.className = "folder";
     const tab = document.createElement("div");
@@ -163,10 +183,10 @@ function renderFiles(){
     tab.textContent = "FOLDER  length-" + f.length;
     const body = document.createElement("div");
     body.className = "folder-body";
-    body.textContent = "combos-length-" + f.length + ".txt  -  " + f.combos.length + " combos" + (f.partial ? " (partial, only what was shown)" : " - complete") + " ";
+    body.textContent = "combos-length-" + f.length + ".txt  -  " + n + " combos" + (f.partial ? " (partial, only what was shown)" : " - complete") + " ";
     const b = document.createElement("button");
     b.textContent = "Save file";
-    b.onclick = function(){ downloadFile("combos-length-" + f.length + ".txt", f.combos); };
+    b.onclick = function(){ downloadFile("combos-length-" + f.length + ".txt", f.combos || regenerate(f.length, n)); };
     body.appendChild(b);
     folder.appendChild(tab);
     folder.appendChild(body);
@@ -180,13 +200,16 @@ function tick(){
   updateDisplay();
   logCombo();
   shown++;
+  if (shown % 50 === 0) saveState();
   const oldLen = bits.length;
   addOne();
   if (bits.length !== oldLen) {
     const done = currentCombos;
-    finished.push({length: oldLen, combos: done, partial: false});
+    finished.push({length: oldLen, combos: done, partial: partialCurrent, count: done.length});
     currentCombos = [];
+    partialCurrent = false;
     renderFiles();
+    saveState();
     if (autoDl) downloadFile("combos-length-" + oldLen + ".txt", done);
   }
 }
@@ -241,6 +264,19 @@ document.getElementById("saveAllBtn").onclick = function(){
   all.push.apply(all, currentCombos);
   downloadFile("combos-all-shown.txt", all);
 };
+try {
+  const saved = JSON.parse(localStorage.getItem("combosState") || "null");
+  if (saved && saved.v === 1 && Array.isArray(saved.bits) && saved.bits.length) {
+    alphabet = saved.alphabet;
+    bits = saved.bits.slice();
+    shown = saved.shown || 0;
+    finished = (saved.finished || []).map(function(f){ return {length: f.length, combos: null, count: f.count, partial: f.partial}; });
+    document.getElementById("alphaInput").value = alphabet.join("");
+    if (bits.some(function(ch){ return ch !== alphabet[0]; })) partialCurrent = true;
+    renderFiles();
+  }
+} catch (e) {}
+window.addEventListener("pagehide", saveState);
 updateDisplay();
 startTimer();
 document.getElementById("autoDl").checked = autoDl;
