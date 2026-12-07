@@ -71,7 +71,8 @@ p{color:#999;font-size:14px;max-width:640px;margin:12px auto}
 <div class="stats">shown: <b id="count">0</b> &nbsp; length: <b id="len">1</b> &nbsp; file: <b id="curFile">combos-length-1.txt</b> &nbsp; characters: <b id="alpha">01</b> &nbsp; <span id="state">running</span></div>
 <div class="controls">
 <button id="playBtn">Pause</button>
-<label>speed <input type="range" id="speed" min="1" max="50" value="10" style="width:130px"> <span id="speedVal">10</span>/sec</label>
+<label>speed <input type="range" id="speed" min="1" max="500" value="10" style="width:130px"> <span id="speedVal">10</span>/sec</label>
+<button id="boostBtn">BOOST 500/sec</button>
 <br>
 <button id="growBtn">+ Add a character (grow longer)</button>
 <button id="shrinkBtn">- One less character</button>
@@ -123,26 +124,28 @@ function regenerate(len, n){
   return out;
 }
 function comboStr(){ return "(" + bits.join("") + ")"; }
-function glyphRow(){
+function glyphRow(arr){
+  arr = arr || bits;
   let h = '<span class="wrow"><span class="paren">(</span>';
-  for (const ch of bits) {
+  for (const ch of arr) {
     if (ch === "0" || ch === "1") h += '<svg viewBox="0 0 40 48" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true"><use xlink:href="#w' + ch + '" href="#w' + ch + '"></use></svg>';
     else h += '<span class="char">' + ch + '</span>';
   }
   return h + '<span class="paren">)</span></span>';
 }
-function updateDisplay(){
+function updateDisplay(arr){
+  arr = arr || bits;
   const el = document.getElementById("combo");
-  el.innerHTML = glyphRow();
-  el.setAttribute("aria-label", comboStr());
-  document.getElementById("count").textContent = shown + 1;
-  document.getElementById("len").textContent = bits.length;
-  document.getElementById("curFile").textContent = "combos-length-" + bits.length + ".txt (" + currentCombos.length + " combos)";
+  el.innerHTML = glyphRow(arr);
+  el.setAttribute("aria-label", "(" + arr.join("") + ")");
+  document.getElementById("count").textContent = shown;
+  document.getElementById("len").textContent = arr.length;
+  document.getElementById("curFile").textContent = "combos-length-" + arr.length + ".txt (" + currentCombos.length + " combos)";
   document.getElementById("alpha").textContent = alphabet.join("");
 }
-function logCombo(){
+function logCombo(arr){
   const li = document.createElement("div");
-  li.innerHTML = glyphRow();
+  li.innerHTML = glyphRow(arr || bits);
   const log = document.getElementById("log");
   log.prepend(li);
   while (log.children.length > 30) log.removeChild(log.lastChild);
@@ -194,11 +197,10 @@ function renderFiles(){
   });
   document.getElementById("saveAllBtn").style.display = (finished.length || currentCombos.length) ? "inline-block" : "none";
 }
-function tick(){
+function step(){
   const c = comboStr();
   if (currentCombos.length < 1000000) currentCombos.push(c);
-  updateDisplay();
-  logCombo();
+  const snap = bits.slice();
   shown++;
   if (shown % 50 === 0) saveState();
   const oldLen = bits.length;
@@ -212,10 +214,18 @@ function tick(){
     saveState();
     if (autoDl) downloadFile("combos-length-" + oldLen + ".txt", done);
   }
+  return snap;
+}
+function runBatch(){
+  const n = Math.max(1, Math.round(speed / 10));
+  let snap = bits.slice();
+  for (let i = 0; i < n; i++) snap = step();
+  updateDisplay(snap);
+  logCombo(snap);
 }
 function startTimer(){
   if (timer) clearInterval(timer);
-  timer = setInterval(tick, 1000 / speed);
+  timer = setInterval(runBatch, 100);
 }
 document.getElementById("playBtn").onclick = function(){
   playing = !playing;
@@ -227,6 +237,11 @@ document.getElementById("speed").oninput = function(){
   speed = parseInt(this.value, 10);
   document.getElementById("speedVal").textContent = speed;
   if (playing) startTimer();
+};
+document.getElementById("boostBtn").onclick = function(){
+  speed = 500;
+  document.getElementById("speed").value = 500;
+  document.getElementById("speedVal").textContent = 500;
 };
 document.getElementById("growBtn").onclick = function(){
   flushCurrent(true);
