@@ -415,8 +415,8 @@ document.getElementById("jumpBtn").onclick = function(){
 };
 document.getElementById("saveAllBtn").onclick = function(){
   const all = [];
-  finished.forEach(function(f){ const lines = f.combos || regenerate(f.length, f.count || 0); all.push.apply(all, lines); });
-  all.push.apply(all, currentCombos);
+  finished.forEach(function(f){ const lines = f.combos || regenerate(f.length, f.count || 0); for (let i = 0; i < lines.length; i += 50000) { all.push.apply(all, lines.slice(i, i + 50000)); } });
+  for (let i = 0; i < currentCombos.length; i += 50000) { all.push.apply(all, currentCombos.slice(i, i + 50000)); }
   downloadFile("combos-all-shown.txt", all);
 };
 try {
